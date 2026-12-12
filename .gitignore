@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+
+# приватные данные и секреты — никогда не коммитить
+counter.key
+visits.json
+visits.json.tmp
+visitor-ips.log
+tg-bot.token
+tg-owner.id
+tg-bind.code
+*.token
+*.log
+.env
+
+# внутренние заметки агента
+.openhands/
