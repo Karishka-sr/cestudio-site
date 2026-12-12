@@ -11,8 +11,9 @@ Environment=VISITS_FILE=/srv/cestudio/data/visits.json
 Environment=SALT_FILE=/srv/cestudio/data/counter.key
 Environment=IP_LOG=/srv/cestudio/data/visitor-ips.log
 Environment=CORS_ORIGINS=https://karishka-sr.github.io
+Environment=PUBLIC_URL=https://example.com
 EnvironmentFile=/srv/cestudio/.env
-ExecStart=/usr/bin/python3 /srv/cestudio/app/server.py
+ExecStart=/usr/bin/python3 /srv/cestudio/app/control.py
 Restart=always
 RestartSec=2
 User=www-data

@@ -1,9 +1,15 @@
-# Постоянный хостинг CeStudio
+# Постоянный хостинг CeStudio + приложение «Управление сервером»
 
-Сервер — обычный Python 3 (только stdlib). Ему нужны постоянный диск и HTTPS.
-Состояние: `visits.json` (хэши), `counter.key` (соль), `visitor-ips.log` (сырые IP — только для владельца).
+`control.py` — это приложение-контроллер. Оно слушает публичный порт и содержит:
+- панель `/admin` с кнопками «Включить» и «Выключить» (вход по PIN);
+- API `/api/status` (статус сервера, счётчики, бот);
+- Telegram-бота: `/on`, `/off`, `/status`, `/admin`, inline-кнопки;
+- обратный прокси на сайт.
 
-## Вариант 1. VPS (рекомендую: постоянный диск и приватность)
+Сайт `server.py` запускается контроллером как дочерний процесс на `127.0.0.1:12001`.
+Бот остаётся на связи, когда сайт выключен, поэтому `/on` и панель могут вернуть его обратно.
+
+## VPS (рекомендую: постоянный диск и приватность)
 
 ```sh
 apt-get update && apt-get install -y python3 git git-crypt caddy
@@ -11,7 +17,7 @@ git clone https://github.com/Karishka-sr/cestudio-site.git /srv/cestudio/src
 cd /srv/cestudio/src && git-crypt unlock /path/to/git-crypt.key
 
 mkdir -p /srv/cestudio/app /srv/cestudio/data
-cp server.py index.html style.css avatar.jpg stars.png /srv/cestudio/app/
+cp control.py server.py index.html style.css avatar.jpg stars.png /srv/cestudio/app/
 cp visits.json counter.key /srv/cestudio/data/        # сохранить счётчик
 chown -R www-data:www-data /srv/cestudio
 
@@ -22,15 +28,16 @@ EOF
 chmod 600 /srv/cestudio/.env
 
 cp deploy/cestudio.service /etc/systemd/system/
+# в cestudio.service заменить PUBLIC_URL=https://example.com на свой домен
 systemctl daemon-reload && systemctl enable --now cestudio
 
 cp deploy/Caddyfile /etc/caddy/Caddyfile   # заменить домен
 systemctl reload caddy
 ```
 
-`visitor-ips.log` содержит сырые IP. Переноси его только если он нужен на новом хосте.
+`visitor-ips.log` содержит сырые IP — переноси только если он нужен на новом хосте.
 
-## Вариант 2. Fly.io
+## Fly.io
 
 ```sh
 fly auth login
@@ -39,20 +46,30 @@ fly secrets set TG_BOT_TOKEN=... TG_OWNER_ID=... -a cestudio-site
 fly deploy --config deploy/fly.toml
 ```
 
+В `deploy/fly.toml` замени `app` и `PUBLIC_URL` на свой URL.
 Образ `ghcr.io/karishka-sr/cestudio-site:latest` собирает workflow `Docker image`.
-Если пакет приватный, настрой для Fly доступ к GHCR (или сделай пакет публичным).
 
-## Вариант 3. Render
+## Render
 
 1. Создай аккаунт Render и добавь registry credential для GHCR (если образ приватный).
 2. New → Blueprint → репозиторий `Karishka-sr/cestudio-site`, файл `deploy/render.yaml`.
-3. Заполни `TG_BOT_TOKEN` и `TG_OWNER_ID`.
+3. Заполни `PUBLIC_URL`, `TG_BOT_TOKEN`, `TG_OWNER_ID`.
 4. Диск `/data` требует платного плана (`starter`).
+
+## Панель и PIN (только владелец)
+
+- Панель и APK — **только для владельца**. PIN никому не передавай.
+- PIN генерируется длинным: 43 символа (`secrets.token_urlsafe(32)`).
+- Бот присылает PIN по команде `/admin` (и один раз при старте контроллера).
+- На хосте PIN лежит в `/data/admin.pin`; можно задать свой длинный через `ADMIN_PIN`.
+- Android-приложение: https://github.com/Karishka-sr/cestudio-control/releases/latest
+- На панели: статус, уникальные посетители, визиты, бот, кнопки «Включить»/«Выключить».
 
 ## После запуска
 
-- Пропиши в `CORS_ORIGINS` на хосте origin Pages: `https://karishka-sr.github.io`.
-- Обнови `NB_API` в `docs/index.html` на URL нового хоста (`https://...`) и запушь:
-  Actions пересоберёт Pages.
-- Проверь: `https://HOST/healthz` → `{"ok": true}`, `https://HOST/api/count` → счётчик.
-- Секреты (`TG_BOT_TOKEN`, `TG_OWNER_ID`) храни только в env/секретах хоста, не в git.
+- `PUBLIC_URL` должен быть публичным URL хоста: от него строятся ссылки в боте и панели.
+- `CORS_ORIGINS` уже содержит `https://karishka-sr.github.io`.
+- Обнови `NB_API` в `docs/index.html` на URL хоста и запушь: Actions пересоберёт Pages.
+- Проверь `https://HOST/healthz` → `{"ok": true, "site": "on"}`, `https://HOST/api/status`.
+- Перенеси `visits.json`, `counter.key`, `site.state`, `admin.pin` в `/data`, чтобы сохранить счётчик и PIN.
+- Секреты (`TG_BOT_TOKEN`, `TG_OWNER_ID`) — только в env/секретах хоста, не в git.

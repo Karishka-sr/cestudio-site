@@ -10,6 +10,8 @@ services:
         value: 8080
       - key: CORS_ORIGINS
         value: https://karishka-sr.github.io
+      - key: PUBLIC_URL
+        sync: false
       - key: TG_BOT_TOKEN
         sync: false
       - key: TG_OWNER_ID

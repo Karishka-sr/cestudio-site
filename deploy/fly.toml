@@ -7,6 +7,7 @@ primary_region = "ams"
 [env]
   PORT = "8080"
   CORS_ORIGINS = "https://karishka-sr.github.io"
+  PUBLIC_URL = "https://cestudio-site.fly.dev"
 
 [mounts]
   source = "cestudio_data"
