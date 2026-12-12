@@ -1,0 +1,22 @@
+[Unit]
+Description=CeStudio site and Telegram bot
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/cestudio/app
+Environment=PORT=8080
+Environment=PRIVATE=/srv/cestudio/data
+Environment=VISITS_FILE=/srv/cestudio/data/visits.json
+Environment=SALT_FILE=/srv/cestudio/data/counter.key
+Environment=IP_LOG=/srv/cestudio/data/visitor-ips.log
+Environment=CORS_ORIGINS=https://karishka-sr.github.io
+EnvironmentFile=/srv/cestudio/.env
+ExecStart=/usr/bin/python3 /srv/cestudio/app/server.py
+Restart=always
+RestartSec=2
+User=www-data
+Group=www-data
+
+[Install]
+WantedBy=multi-user.target

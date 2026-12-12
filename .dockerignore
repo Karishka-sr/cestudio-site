@@ -1,0 +1,15 @@
+.git
+.gitattributes
+.github
+.openhands
+__pycache__
+*.pyc
+counter.key
+visits.json
+visitor-ips.log
+tg-bot.token
+tg-owner.id
+tg-bind.code
+docs
+deploy
+README.md

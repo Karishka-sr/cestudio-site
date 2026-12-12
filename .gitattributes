@@ -2,3 +2,6 @@
 .gitattributes !filter !diff
 .gitignore !filter !diff
 .github/** !filter !diff
+Dockerfile !filter !diff
+.dockerignore !filter !diff
+deploy/** !filter !diff

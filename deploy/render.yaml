@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: cestudio
+    runtime: image
+    image:
+      url: ghcr.io/karishka-sr/cestudio-site:latest
+    plan: starter
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: CORS_ORIGINS
+        value: https://karishka-sr.github.io
+      - key: TG_BOT_TOKEN
+        sync: false
+      - key: TG_OWNER_ID
+        sync: false
+    disk:
+      name: cestudio-data
+      mountPath: /data
+      sizeGB: 1
